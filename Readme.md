@@ -9,7 +9,7 @@ This project provides the **closest clean implementation of a live wallpaper on 
 ## 🎬 Demo
 
 <p align="center">
-  <img src="images/demo.gif" width="700"/>
+  <img src="Designer.png" width="700"/>
 </p>
 
 ---
