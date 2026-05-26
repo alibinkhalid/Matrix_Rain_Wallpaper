@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Matrix Rain</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        font-family: monospace;
+    }
+
+    #controls {
+        display: none;
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 10;
+        background: rgba(0,0,0,0.6);
+        padding: 10px;
+        border-radius: 8px;
+        color: #00ff00;
+    }
+
+    input {
+        padding: 5px;
+        border: none;
+        outline: none;
+    }
+
+    button {
+        padding: 5px 10px;
+        margin-left: 5px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div id="controls">
+    <label>Rain Text: </label>
+    <input type="text" id="textInput" placeholder="Enter text (optional)">
+    <button onclick="updateText()">Apply</button>
+</div>
+
+<canvas id="matrix"></canvas>
+
+<script>
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+const controls = document.getElementById("controls");
+
+// Default characters
+const defaultChars = "  Δlι βιn κнαlιd   ";
+let characters = defaultChars.split("");
+
+const fontSize = 16;
+
+let columns = 0;
+let drops = [];
+let charIndex = [];
+
+function initCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    columns = Math.floor(canvas.width / fontSize);
+    drops = Array(columns).fill(1);
+    charIndex = Array(columns).fill(0);
+}
+
+// FULLSCREEN FUNCTION (NEW)
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+// USER INPUT
+window.addEventListener("keydown", (e) => {
+
+    if (e.key === "`") {
+        e.preventDefault();
+        controls.style.display = (controls.style.display === "none") ? "block" : "none";
+    }
+
+    
+    if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+    }
+});
+
+// Double-click to fullscreen
+document.addEventListener("dblclick", () => {
+    toggleFullscreen();
+});
+
+// Update text
+function updateText() {
+    const input = document.getElementById("textInput").value.trim();
+
+    if (input.length > 0) {
+        characters = input.split("");
+    } else {
+        characters = defaultChars.split("");
+    }
+
+    charIndex.fill(0);
+}
+
+// Draw loop
+function draw() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#00ff00";
+    ctx.font = fontSize + "px monospace";
+
+    const len = characters.length || defaultChars.length;
+
+    for (let i = 0; i < drops.length; i++) {
+        const text = characters[charIndex[i] % len] || defaultChars[charIndex[i] % defaultChars.length];
+
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        charIndex[i] = (charIndex[i] + 1) % len;
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+            charIndex[i] = 0;
+        }
+
+        drops[i]++;
+    }
+}
+
+initCanvas();
+setInterval(draw, 35);
+
+window.addEventListener("resize", () => {
+    initCanvas();
+});
+</script>
+
+</body>
+</html>
